@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Agentic Engineering Workflow — Kun Chen</title>
+<style>
+  :root{
+    --bg:#0b1622; --bg2:#0f1c2e; --panel:#132840; --line:#22405f;
+    --ink:#eaf2fb; --muted:#8fa9c4; --teal:#2dd4bf; --teal-dim:#16a394;
+    --amber:#f5b642; --violet:#a78bfa; --coral:#f87171;
+    --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  #deck{width:100vw;height:100vh;position:relative}
+  .slide{
+    position:absolute; inset:0; padding:6vh 8vw;
+    display:none; flex-direction:column; justify-content:center;
+    background:radial-gradient(120% 120% at 85% 10%, var(--bg2) 0%, var(--bg) 60%);
+    animation:fade .4s ease;
+  }
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .kicker{font-family:var(--mono);font-size:.85rem;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--teal);margin-bottom:1.1rem;display:flex;gap:.6rem;align-items:center}
+  .kicker::before{content:"";width:26px;height:2px;background:var(--teal)}
+  h1{font-size:clamp(2.2rem,5.6vw,4rem);line-height:1.04;letter-spacing:-.02em;font-weight:800}
+  h2{font-size:clamp(1.7rem,3.6vw,2.7rem);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin-bottom:1.6rem}
+  .lead{font-size:clamp(1rem,1.7vw,1.35rem);color:var(--muted);max-width:44ch;line-height:1.5;margin-top:1.4rem}
+  .mono{font-family:var(--mono)}
+
+  /* Title slide */
+  .title h1 em{font-style:normal;color:var(--teal)}
+  .byline{margin-top:2.4rem;display:flex;flex-direction:column;gap:.35rem}
+  .byline .name{font-weight:700;font-size:1.15rem}
+  .byline .role{color:var(--muted);font-size:.95rem}
+  .byline a{color:var(--teal);text-decoration:none}
+  .pill{display:inline-flex;align-items:center;gap:.5rem;background:var(--panel);
+    border:1px solid var(--line);border-radius:100px;padding:.4rem .9rem;font-family:var(--mono);
+    font-size:.8rem;color:var(--muted);margin-top:1.8rem;width:max-content}
+  .pill b{color:var(--ink)}
+
+  /* Big stats row */
+  .stats{display:flex;gap:2.6rem;margin-top:2.4rem;flex-wrap:wrap}
+  .stat .num{font-size:clamp(2.6rem,6vw,4.2rem);font-weight:800;color:var(--teal);letter-spacing:-.03em;line-height:1}
+  .stat .lbl{color:var(--muted);font-size:.9rem;margin-top:.5rem;max-width:20ch}
+  .stat.amber .num{color:var(--amber)} .stat.violet .num{color:var(--violet)} .stat.coral .num{color:var(--coral)}
+
+  /* Flow / phase cards */
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:1rem;margin-top:1rem}
+  .arrow{align-self:center;color:var(--teal);font-size:1.8rem;font-family:var(--mono)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.5rem 1.4rem;
+    box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
+  .card .step{font-family:var(--mono);font-size:.75rem;color:var(--teal);letter-spacing:.15em;text-transform:uppercase}
+  .card h3{font-size:1.3rem;margin:.5rem 0 .3rem;font-weight:700}
+  .card .tool{font-family:var(--mono);font-size:.85rem;color:var(--amber);margin-bottom:.7rem}
+  .card p{color:var(--muted);font-size:.95rem;line-height:1.45}
+
+  /* Two-column content */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.6rem;align-items:center}
+  ul.clean{list-style:none;display:flex;flex-direction:column;gap:1rem;margin-top:.4rem}
+  ul.clean li{display:flex;gap:.9rem;align-items:flex-start;font-size:1.05rem;line-height:1.4}
+  ul.clean .ic{flex:0 0 34px;height:34px;border-radius:9px;background:var(--panel);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--teal);font-family:var(--mono);font-weight:700;font-size:.9rem;margin-top:.1rem}
+  ul.clean b{color:var(--ink)} ul.clean span.d{color:var(--muted)}
+
+  /* terminal mock */
+  .term{background:#06101b;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-family:var(--mono);font-size:.95rem;box-shadow:0 24px 60px -30px #000}
+  .term .bar{display:flex;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid var(--line);background:#0a1626}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+  .term .body{padding:1.2rem 1.2rem;line-height:1.7}
+  .term .p{color:var(--teal)} .term .c{color:var(--ink)} .term .o{color:var(--muted)} .term .g{color:#28c840}
+
+  /* tool grid */
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin-top:.4rem}
+  .tool-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;display:flex;gap:1rem;align-items:flex-start}
+  .tool-card .dot{flex:0 0 42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:#06101b;border:1px solid var(--line)}
+  .tool-card h3{font-family:var(--mono);font-size:1.05rem;color:var(--teal)}
+  .tool-card p{color:var(--muted);font-size:.9rem;line-height:1.4;margin-top:.25rem}
+
+  .two-up{display:grid;grid-template-columns:1fr 1fr;gap:2.4rem}
+  .block h3{display:flex;align-items:center;gap:.7rem;font-size:1.15rem;margin-bottom:1rem}
+  .block h3 .b{width:30px;height:30px;border-radius:8px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1rem}
+  .block ul{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+  .block li{color:var(--muted);font-size:1rem;line-height:1.4;padding-left:1.1rem;position:relative}
+  .block li::before{content:"›";position:absolute;left:0;color:var(--teal);font-family:var(--mono)}
+  .block li b{color:var(--ink)}
+
+  /* closing */
+  .closing{background:radial-gradient(120% 120% at 20% 20%, #10243a 0%, var(--bg) 65%)}
+  .takeaways{display:flex;flex-direction:column;gap:1.15rem;margin-top:.6rem;max-width:60ch}
+  .takeaways li{list-style:none;display:flex;gap:1rem;font-size:1.15rem;line-height:1.4}
+  .takeaways .n{font-family:var(--mono);color:var(--teal);font-weight:700}
+  .src{margin-top:2rem;font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:1.9}
+  .src a{color:var(--teal);text-decoration:none}
+
+  /* chrome */
+  .foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;
+    padding:1rem 2rem;font-family:var(--mono);font-size:.72rem;color:var(--muted);pointer-events:none}
+  .foot .brand{letter-spacing:.15em;text-transform:uppercase}
+  .dots{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);display:flex;gap:.5rem;z-index:5}
+  .dots button{width:8px;height:8px;border-radius:50%;border:none;background:var(--line);cursor:pointer;padding:0;transition:.2s}
+  .dots button.on{background:var(--teal);width:22px;border-radius:4px}
+  .nav{position:fixed;bottom:1.3rem;right:1.4rem;display:flex;gap:.5rem;z-index:5}
+  .nav button{background:var(--panel);border:1px solid var(--line);color:var(--ink);width:38px;height:38px;
+    border-radius:10px;cursor:pointer;font-size:1.1rem;transition:.15s}
+  .nav button:hover{border-color:var(--teal);color:var(--teal)}
+  .num-badge{position:fixed;top:1.3rem;right:1.6rem;font-family:var(--mono);font-size:.78rem;color:var(--muted);z-index:5}
+  a{color:var(--teal)}
+  @media (max-width:820px){
+    .cols,.two-up,.tools{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr;gap:.7rem}.arrow{transform:rotate(90deg);justify-self:center}
+    .slide{padding:8vh 7vw}
+  }
+</style>
+</head>
+<body>
+<div id="deck">
+
+  <!-- 1. TITLE -->
+  <section class="slide active title">
+    <div class="kicker">Agentic Engineering · Field Notes</div>
+    <h1>Managing a team of <em>agents</em>,<br>not writing code.</h1>
+    <p class="lead">How an ex-Meta L8 principal engineer ships ~40 production PRs a day — his complete plan → implement → validate workflow.</p>
+    <div class="byline">
+      <span class="name">Kun Chen · <a href="https://github.com/kunchenguid">@kunchenguid</a></span>
+      <span class="role">Ex-Principal Engineer (L8) — Meta · Microsoft · Atlassian</span>
+    </div>
+    <a class="pill" href="https://www.youtube.com/watch?v=iQyg-KypKAA">▶ Source: “L8 Principal’s Agentic Engineering Workflow” · <b>45 min</b></a>
+  </section>
+
+  <!-- 2. WHO / NUMBERS -->
+  <section class="slide">
+    <div class="kicker">The Operator</div>
+    <h2>An always-on engineering team of one</h2>
+    <p class="lead" style="margin-top:0">Kun treats himself as the <b style="color:var(--ink)">manager</b> of a team of AI agents. He keeps decision authority and delegates execution — creating plans, validating output, and rarely touching code by hand.</p>
+    <div class="stats">
+      <div class="stat"><div class="num">40+</div><div class="lbl">pull requests shipped per day</div></div>
+      <div class="stat amber"><div class="num">5–10</div><div class="lbl">agents running in parallel, monitored at a glance</div></div>
+      <div class="stat violet"><div class="num">45m</div><div class="lbl">of walkthrough · ~20 hrs to record</div></div>
+    </div>
+  </section>
+
+  <!-- 3. PHILOSOPHY -->
+  <section class="slide">
+    <div class="kicker">Core Principle</div>
+    <div class="cols">
+      <div>
+        <h2 style="margin-bottom:1rem">Spend your time planning &amp; validating — not coding.</h2>
+        <p class="lead" style="margin-top:0">Plan quality directly sets how long an agent runs on its own.</p>
+      </div>
+      <div>
+        <ul class="clean">
+          <li><span class="ic">1</span><span><b>A rich, detailed plan</b> <span class="d">→ buys hours of autonomous agent work.</span></span></li>
+          <li><span class="ic">2</span><span><b>A one-line prompt</b> <span class="d">→ buys only minutes before it drifts.</span></span></li>
+          <li><span class="ic">3</span><span><b>Delegate outcomes, not steps.</b> <span class="d">Explain the “why” so agents self-correct — don’t grab back the keyboard.</span></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. THE LOOP -->
+  <section class="slide">
+    <div class="kicker">The Workflow</div>
+    <h2>One loop, three phases, run in parallel</h2>
+    <div class="flow">
+      <div class="card"><div class="step">Phase 1</div><h3>Plan</h3><div class="tool">lavish</div><p>Turn a rough idea into an AI-ready spec by annotating an interactive HTML plan in the browser.</p></div>
+      <div class="arrow">→</div>
+      <div class="card"><div class="step">Phase 2</div><h3>Implement</h3><div class="tool">treehouse · gnhf</div><p>Agents build autonomously across isolated worktrees, committing one small step at a time.</p></div>
+      <div class="arrow">→</div>
+      <div class="card"><div class="step">Phase 3</div><h3>Validate</h3><div class="tool">no-mistakes</div><p>A fresh-context agent reviews, tests, lints, opens the PR and babysits CI — escalating only judgment calls.</p></div>
+    </div>
+  </section>
+
+  <!-- 5. PLAN / LAVISH -->
+  <section class="slide">
+    <div class="kicker">Phase 1 · Plan</div>
+    <div class="cols">
+      <div>
+        <h2>Lavish — “HTML is the new markdown”</h2>
+        <ul class="clean">
+          <li><span class="ic">◆</span><span>Agent renders the plan as <b>interactive HTML</b>: mockups, options with pros &amp; cons, real design-system UI.</span></li>
+          <li><span class="ic">◆</span><span>You <b>click elements and leave inline comments</b> — no screenshots, no copy-paste.</span></li>
+          <li><span class="ic">◆</span><span>Catches layout issues; supports pannable Mermaid diagrams. Runs <b>local-first</b>.</span></li>
+        </ul>
+      </div>
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body">
+          <div><span class="p">$</span> <span class="c">npx skills add kunchenguid/lavish-axi \</span></div>
+          <div><span class="c">&nbsp;&nbsp;&nbsp;&nbsp;--skill lavish -g</span></div>
+          <div><span class="p">$</span> <span class="c">lavish-axi plan.html</span></div>
+          <div class="o">→ opening editor · annotate &amp; iterate…</div>
+          <div class="g">✓ feedback sent to agent</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. IMPLEMENT -->
+  <section class="slide">
+    <div class="kicker">Phase 2 · Implement</div>
+    <h2>Parallel worktrees &amp; overnight loops</h2>
+    <div class="two-up">
+      <div class="block">
+        <h3><span class="b">🌳</span> Treehouse</h3>
+        <ul>
+          <li><b>A pool of ready worktrees</b> — clean, isolated, deps &amp; build cache preserved.</li>
+          <li>Reuses idle trees so agents never <b>collide</b> or re-clone.</li>
+          <li><span class="mono" style="color:var(--amber)">treehouse</span> → drop into a tree; <span class="mono" style="color:var(--amber)">exit</span> → return it to the pool.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3><span class="b">🌙</span> gnhf · “good night, have fun”</h3>
+        <ul>
+          <li>Long-running loop: <b>one small committed change per iteration</b> toward an objective.</li>
+          <li>Survives across fresh context windows; auto-rolls back failures.</li>
+          <li>Great for big builds, <b>metric grinding</b> (coverage, latency) &amp; offline experiments.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. VALIDATE -->
+  <section class="slide">
+    <div class="kicker">Phase 3 · Validate</div>
+    <div class="cols">
+      <div>
+        <h2>no-mistakes — the gate before it ships</h2>
+        <p class="lead" style="margin-top:0">A git-push proxy that intercepts pushes and runs an AI validation pipeline in an isolated worktree — review, tests, E2E, lint, PR, CI. Safe fixes auto-applied; judgment calls escalated to you.</p>
+      </div>
+      <div>
+        <div class="stat coral" style="margin-bottom:1.4rem"><div class="num">68%</div><div class="lbl">of AI-written changes had a bug — caught here, before production.</div></div>
+        <div class="term">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="body">
+            <div><span class="p">$</span> <span class="c">git push no-mistakes my-branch</span></div>
+            <div class="o">review · tests · lint · e2e · ci …</div>
+            <div class="g">✓ PR opened — checks green</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. TOOLS SUITE -->
+  <section class="slide">
+    <div class="kicker">The Toolkit · all free &amp; MIT</div>
+    <h2>The “axi” suite — agent-agnostic</h2>
+    <div class="tools">
+      <div class="tool-card"><div class="dot">📝</div><div><h3>lavish-axi</h3><p>Review &amp; annotate agent-generated HTML plans, locally.</p></div></div>
+      <div class="tool-card"><div class="dot">🌙</div><div><h3>gnhf</h3><p>Overnight loop — one committed change per step toward a goal.</p></div></div>
+      <div class="tool-card"><div class="dot">🌳</div><div><h3>treehouse</h3><p>A pool of ready git worktrees for parallel agents.</p></div></div>
+      <div class="tool-card"><div class="dot">🛡️</div><div><h3>no-mistakes</h3><p>Validation gate: review + tests + lint + PR + CI before code ships.</p></div></div>
+    </div>
+    <p class="src" style="margin-top:1.6rem">github.com/kunchenguid · works with <b style="color:var(--ink)">Claude Code, OpenCode, Codex, Copilot, Rovo Dev</b> &amp; more</p>
+  </section>
+
+  <!-- 9. ENVIRONMENT -->
+  <section class="slide">
+    <div class="kicker">The Cockpit</div>
+    <h2>The terminal environment</h2>
+    <div class="tools" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="tool-card"><div class="dot">🖥️</div><div><h3>WezTerm</h3><p>Frameless, minimal terminal — maximum screen real estate.</p></div></div>
+      <div class="tool-card"><div class="dot">🪟</div><div><h3>tmux</h3><p>Agent-left / editor-right panes. <b style="color:var(--ink)">Agent status in each tab title</b> → 5–10 jobs at a glance.</p></div></div>
+      <div class="tool-card"><div class="dot">⌨️</div><div><h3>Neovim</h3><p>Light edits &amp; diff review: oil.nvim, neogit, snacks.nvim.</p></div></div>
+      <div class="tool-card"><div class="dot">🤖</div><div><h3>Agents</h3><p>Claude Code for Anthropic models · OpenCode for everything else. No lock-in.</p></div></div>
+      <div class="tool-card"><div class="dot">📄</div><div><h3>AGENTS.md</h3><p>One shared instruction file: how to run, validate &amp; the project’s constraints.</p></div></div>
+      <div class="tool-card"><div class="dot">❄️</div><div><h3>Nix</h3><p>nix-darwin + home-manager — a fully reproducible machine.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 10. VOICE + REMOTE -->
+  <section class="slide">
+    <div class="kicker">Input &amp; Access</div>
+    <h2>Talk to it — from anywhere</h2>
+    <div class="two-up">
+      <div class="block">
+        <h3><span class="b">🎙️</span> Voice-first input</h3>
+        <ul>
+          <li><b>OpenSuperWhisper</b> — free, local Whisper, triggered by a hotkey.</li>
+          <li>Speech replaces typing as the primary way to prompt.</li>
+          <li>Transforms prompting <b>speed</b> — think out loud, ship.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3><span class="b">📡</span> Remote continuity</h3>
+        <ul>
+          <li><b>Tailscale</b> — private mesh across PC, laptop &amp; phone.</li>
+          <li><b>SSH + Mosh</b> — attach to the same tmux session anywhere; Mosh survives flaky cellular.</li>
+          <li>The workspace follows you — <b>never lose context</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. CLOSING -->
+  <section class="slide closing">
+    <div class="kicker">Takeaways</div>
+    <h2 style="margin-bottom:.4rem">The shift, in five lines</h2>
+    <ul class="takeaways">
+      <li><span class="n">1</span><span>You are a <b>manager of agents</b> — direct outcomes, keep the decisions.</span></li>
+      <li><span class="n">2</span><span>Front-load effort into <b>planning &amp; validation</b>; let agents do the typing.</span></li>
+      <li><span class="n">3</span><span>Run work <b>in parallel</b> across isolated worktrees.</span></li>
+      <li><span class="n">4</span><span><b>Never trust AI code unreviewed</b> — a fresh-context gate catches the ~68%.</span></li>
+      <li><span class="n">5</span><span>Stay <b>agent-agnostic</b>: own the workflow, swap the model.</span></li>
+    </ul>
+    <div class="src">
+      ▶ <a href="https://www.youtube.com/watch?v=iQyg-KypKAA">youtube.com/watch?v=iQyg-KypKAA</a>
+      &nbsp;·&nbsp; 🔧 <a href="https://github.com/kunchenguid">github.com/kunchenguid</a>
+      &nbsp;·&nbsp; 📄 see <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN.md</a>
+    </div>
+  </section>
+
+</div>
+
+<div class="num-badge"><span id="cur">1</span> / <span id="tot">11</span></div>
+<div class="dots" id="dots"></div>
+<div class="nav"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+<div class="foot"><span class="brand">Agentic Engineering Workflow</span><span>← → · space · to navigate</span></div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  const cur=document.getElementById('cur');
+  document.getElementById('tot').textContent=slides.length;
+  let i=0;
+  slides.forEach((_,n)=>{const b=document.createElement('button');b.onclick=()=>go(n);dots.appendChild(b);});
+  const dotEls=[...dots.children];
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,n2)=>s.classList.toggle('active',n2===i));
+    dotEls.forEach((d,n2)=>d.classList.toggle('on',n2===i));
+    cur.textContent=i+1;
+  }
+  function next(){go(i+1)} function prev(){go(i-1)}
+  document.getElementById('next').onclick=next;
+  document.getElementById('prev').onclick=prev;
+  window.addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1);
+  });
+  let sx=0;
+  addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50){dx<0?next():prev();}},{passive:true});
+  go(0);
+</script>
+</body>
+</html>
