@@ -29,9 +29,24 @@ autonomous agent work; a one-line prompt buys *minutes*. The loop:
 
 ## What's here
 
+- **[presentation.html](presentation.html)** — an 11-slide overview of the workflow. Live at
+  <https://dcwind.github.io/agentic-eng-workflow/>.
+- **[WORKSHOP.md](WORKSHOP.md)** — a hands-on ~3-hour workshop (self-paced or facilitated) that
+  walks a group from zero to one real change shipped through the full loop. Includes a preflight
+  script ([workshop/setup-check.sh](workshop/setup-check.sh)) and an
+  [`AGENTS.md` template](workshop/AGENTS.template.md).
 - **[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)** — the full phased plan: prerequisites,
   exact install commands, config files, risk/rollback notes, and the daily loop. Wired for
   **Claude Code + OpenCode**.
+
+## Run it as a workshop
+
+```bash
+git clone https://github.com/Dcwind/agentic-eng-workflow.git
+cd agentic-eng-workflow
+./workshop/setup-check.sh          # verify your environment (installs nothing)
+open WORKSHOP.md                   # then follow the modules
+```
 
 ## Recommended adoption order
 
