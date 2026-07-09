@@ -57,5 +57,7 @@ open WORKSHOP.md                   # then follow the modules
 
 ## Credits
 
+Presented by **Daniel Ekwuazi**.
+
 Workflow and tooling by [Kun Chen (@kunchenguid)](https://github.com/kunchenguid).
 This repo is an independent adaptation plan, not affiliated with the author.

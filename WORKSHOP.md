@@ -275,6 +275,8 @@ merge Module 5 into a take-home. Long session → add a second full loop in Modu
 
 ## Credits
 
+Presented by **Daniel Ekwuazi**.
+
 Workflow and tooling by [Kun Chen (@kunchenguid)](https://github.com/kunchenguid), from
 [*L8 Principal's Agentic Engineering Workflow*](https://www.youtube.com/watch?v=iQyg-KypKAA).
 This workshop is an independent teaching adaptation.
